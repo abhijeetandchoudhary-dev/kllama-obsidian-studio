@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kllama — Obsidian Glass Local AI Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- SVG Filters for Liquid Cursor Reveal -->
+  <svg class="svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="liquid-turbulence">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="3" seed="2" result="noise">
+          <animate attributeName="baseFrequency" dur="14s" values="0.015 0.02;0.022 0.028;0.015 0.02" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Hyperspace Tunnel Canvas (subtle launch / refresh warp) -->
+  <canvas id="hyperspace-canvas" aria-hidden="true"></canvas>
+
+  <!-- Particle Disintegration Canvas (global overlay for chat/card dissolve) -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Click Path Reveal Transition Overlay -->
+  <div id="click-reveal-overlay" aria-hidden="true"></div>
+
+  <div class="studio-shell" id="studio-shell">
+    <!-- ═══════════════ LEFT RAIL: SAVED CHATS ═══════════════ -->
+    <aside class="rail-left glass-panel" id="rail-left">
+      <div class="rail-header">
+        <div class="brand">
+          <span class="brand-icon">🦙</span>
+          <div>
+            <div class="brand-title">Kllama</div>
+            <div class="brand-sub">Obsidian Studio</div>
+          </div>
+        </div>
+        <button class="icon-btn momentum-btn" id="btn-new-chat" title="New Chat">
+          <span>＋</span>
+        </button>
+      </div>
+
+      <div class="rail-section-label">Saved Sessions</div>
+      <div class="saved-chats-list" id="saved-chats-list">
+        <div class="empty-hint">No saved chats yet. Start a conversation to save automatically.</div>
+      </div>
+
+      <div class="rail-footer">
+        <a href="https://github.com/kunalsuri/kllama" target="_blank" rel="noopener noreferrer" class="repo-link">
+          github.com/kunalsuri/kllama
+        </a>
+      </div>
+    </aside>
+
+    <!-- ═══════════════ CENTER STAGE ═══════════════ -->
+    <main class="center-stage">
+      <!-- Top Command Bar -->
+      <header class="topbar glass-panel">
+        <div class="topbar-left">
+          <button class="icon-btn momentum-btn" id="toggle-left-rail" title="Toggle History Rail">☰</button>
+          <div class="status-pill offline" id="status-pill">
+            <span class="status-dot"></span>
+            <span class="status-text" id="status-text">Checking local AI...</span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="mode-switch" role="tablist">
+            <button class="mode-btn active momentum-btn" id="tab-btn-chat" data-mode="chat">💬 Chat</button>
+            <button class="mode-btn momentum-btn" id="tab-btn-translator" data-mode="translator">🌐 Translator</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="pill-btn momentum-btn active" id="toggle-fx" title="Toggle Experimental Motion FX">✨ FX On</button>
+          <button class="icon-btn momentum-btn" id="toggle-theme" title="Toggle Dark / Light Theme">☀️</button>
+          <button class="icon-btn momentum-btn" id="toggle-right-drawer" title="Toggle Studio Controls">⚙️</button>
+        </div>
+      </header>
+
+      <!-- ─── CHAT VIEW ─── -->
+      <section class="view-pane active" id="view-chat">
+        <!-- Liquid Cursor Reveal Hero / Empty State -->
+        <div class="welcome-stage" id="welcome-stage">
+          <div class="liquid-reveal-bg" id="liquid-reveal-bg">
+            <div class="liquid-grid"></div>
+            <div class="liquid-spotlight" id="liquid-spotlight"></div>
+          </div>
+
+          <div class="welcome-content">
+            <span class="hero-badge">Local-First Private AI</span>
+            <h1 class="hero-title">Think locally. Stream privately.</h1>
+            <p class="hero-subtitle">
+              Spin the 3D prompt carousel below or type your own message to begin.
+            </p>
+
+            <!-- 3D Cylinder Carousel -->
+            <div class="carousel-wrapper">
+              <button class="carousel-nav prev momentum-btn" id="carousel-prev" title="Previous prompt">‹</button>
+              <div class="carousel-viewport">
+                <div class="carousel-cylinder" id="carousel-cylinder">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+              <button class="carousel-nav next momentum-btn" id="carousel-next" title="Next prompt">›</button>
+            </div>
+            <div class="carousel-progress" id="carousel-progress"></div>
+            <div class="carousel-scroll-hint" id="carousel-scroll-hint">Scroll to cycle prompts (1 / 6)</div>
+          </div>
+        </div>
+
+        <!-- Messages Stream -->
+        <div class="messages-container" id="messages-container"></div>
+
+        <!-- Floating Prompt Dock -->
+        <div class="prompt-dock-wrap">
+          <form class="prompt-dock glass-panel" id="chat-form">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask Kllama something... (Enter to send, Shift+Enter for newline)"
+              disabled
+            ></textarea>
+            <div class="dock-actions">
+              <button type="button" class="icon-btn momentum-btn" id="btn-clear-chat" title="Clear Chat (Particle Disintegrate)">🧹</button>
+              <button type="submit" class="send-btn momentum-btn" id="btn-send" disabled>
+                <span>Send</span>
+                <span class="send-arrow">↗</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ─── TRANSLATOR VIEW ─── -->
+      <section class="view-pane" id="view-translator">
+        <div class="translator-container">
+          <div class="translator-header">
+            <div>
+              <h2>🌐 Instant Language Translator</h2>
+              <p class="muted">Powered locally with zero cloud calls.</p>
+            </div>
+            <div class="tone-pills" id="tone-pills">
+              <button type="button" class="tone-pill active momentum-btn" data-tone="Neutral">Neutral</button>
+              <button type="button" class="tone-pill momentum-btn" data-tone="Casual">Casual</button>
+              <button type="button" class="tone-pill momentum-btn" data-tone="Formal">Formal</button>
+            </div>
+          </div>
+
+          <div class="translator-grid">
+            <div class="trans-card glass-panel">
+              <div class="trans-card-head">
+                <label for="trans-src-lang">Translate from</label>
+                <select id="trans-src-lang" class="glass-select">
+                  <option value="Detect Language">Detect Language</option>
+                  <option value="English">English</option>
+                  <option value="French" selected>French</option>
+                  <option value="Turkish">Turkish</option>
+                  <option value="German">German</option>
+                  <option value="Spanish">Spanish</option>
+                </select>
+              </div>
+              <textarea id="trans-src-text" maxlength="5000" placeholder="Enter text to translate..."></textarea>
+              <div class="trans-card-foot">
+                <span class="char-count" id="trans-char-count">0 / 5000</span>
+                <button type="button" class="pill-btn momentum-btn" id="trans-clear-btn">🧹 Clear</button>
+              </div>
+            </div>
+
+            <div class="trans-swap-col">
+              <button type="button" class="swap-btn momentum-btn" id="trans-swap-btn" title="Swap Languages">↔️</button>
+            </div>
+
+            <div class="trans-card glass-panel">
+              <div class="trans-card-head">
+                <label for="trans-tgt-lang">Translate to</label>
+                <select id="trans-tgt-lang" class="glass-select">
+                  <option value="English" selected>English</option>
+                  <option value="French">French</option>
+                  <option value="Turkish">Turkish</option>
+                  <option value="German">German</option>
+                  <option value="Spanish">Spanish</option>
+                </select>
+              </div>
+              <textarea id="trans-tgt-text" readonly placeholder="Translation will stream here..."></textarea>
+              <div class="trans-card-foot">
+                <button type="button" class="pill-btn momentum-btn" id="trans-copy-btn">📋 Copy</button>
+                <button type="button" class="send-btn momentum-btn" id="trans-submit-btn" disabled>Translate 🌐</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══════════════ RIGHT DRAWER: STUDIO CONTROLS ═══════════════ -->
+    <aside class="drawer-right glass-panel" id="drawer-right">
+      <div class="drawer-scroll">
+        <!-- 3D Flip Card: Telemetry & Quick Presets -->
+        <div class="flip-card-container" id="model-flip-card">
+          <div class="flip-card-inner">
+            <div class="flip-card-face flip-front glass-subcard">
+              <div class="flip-head">
+                <span class="flip-badge">Active Telemetry</span>
+                <button type="button" class="flip-trigger momentum-btn" data-flip-toggle>Presets ↻</button>
+              </div>
+              <div class="telemetry-grid">
+                <div class="tele-item">
+                  <span class="tele-label">Messages</span>
+                  <span class="tele-val" id="metric-messages">1</span>
+                </div>
+                <div class="tele-item">
+                  <span class="tele-label">Streaming</span>
+                  <span class="tele-val">SSE Live</span>
+                </div>
+                <div class="tele-item full">
+                  <span class="tele-label">Selected Model</span>
+                  <span class="tele-val" id="metric-model">Unavailable</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card-face flip-back glass-subcard">
+              <div class="flip-head">
+                <span class="flip-badge">Quick Presets</span>
+                <button type="button" class="flip-trigger momentum-btn" data-flip-toggle>Telemetry ↻</button>
+              </div>
+              <div class="preset-buttons">
+                <button type="button" class="preset-btn momentum-btn" data-temp="0.2" data-topp="0.8">🎯 Precise / Code</button>
+                <button type="button" class="preset-btn momentum-btn" data-temp="0.7" data-topp="0.9">⚖️ Balanced</button>
+                <button type="button" class="preset-btn momentum-btn" data-temp="1.2" data-topp="0.95">🎨 Creative</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Providers & Model -->
+        <div class="control-group">
+          <div class="group-title">Local AI Providers</div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="prov-ollama" checked />
+            <span>Ollama</span>
+          </label>
+          <input type="text" class="glass-input" id="ollama-host" value="http://localhost:11434" placeholder="http://localhost:11434" />
+
+          <label class="toggle-row">
+            <input type="checkbox" id="prov-lmstudio" />
+            <span>LM Studio</span>
+          </label>
+          <input type="text" class="glass-input hidden" id="lmstudio-host" value="http://localhost:1234" placeholder="http://localhost:1234" />
+
+          <button type="button" class="pill-btn full-width momentum-btn" id="btn-refresh-models">🔄 Refresh Models</button>
+
+          <label class="field-label" for="model-select">Model</label>
+          <select id="model-select" class="glass-select full-width" disabled>
+            <option value="">No models detected</option>
+          </select>
+        </div>
+
+        <!-- Parameters -->
+        <div class="control-group">
+          <div class="group-title">Session & Parameters</div>
+
+          <label class="field-label" for="username-input">Username</label>
+          <input type="text" class="glass-input" id="username-input" value="Student" />
+
+          <div class="slider-row">
+            <label for="slider-temp">Temperature</label>
+            <span id="val-temp">0.7</span>
+          </div>
+          <input type="range" id="slider-temp" min="0" max="2" step="0.1" value="0.7" />
+
+          <div class="slider-row">
+            <label for="slider-topp">Top-p</label>
+            <span id="val-topp">0.9</span>
+          </div>
+          <input type="range" id="slider-topp" min="0.1" max="1" step="0.05" value="0.9" />
+
+          <div class="slider-row">
+            <label for="slider-tokens">Max Tokens</label>
+            <span id="val-tokens">512</span>
+          </div>
+          <input type="range" id="slider-tokens" min="64" max="4096" step="64" value="512" />
+
+          <label class="field-label" for="system-prompt">System Prompt</label>
+          <textarea class="glass-input system-textarea" id="system-prompt" rows="4"></textarea>
+        </div>
+
+        <!-- Export -->
+        <div class="control-group">
+          <div class="group-title">Conversation Actions</div>
+          <button type="button" class="pill-btn full-width momentum-btn" id="btn-download-transcript">📥 Download Transcript (.md)</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/static/effects.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

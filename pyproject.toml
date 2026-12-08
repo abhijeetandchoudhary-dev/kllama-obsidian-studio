@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kllama"
 version = "0.2.0"
-description = "A simple local-first Streamlit chatbot powered by Ollama."
+description = "A local-first Obsidian Glass AI Studio powered by FastAPI, Ollama, and LM Studio."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [
   { name = "Kunal Suri, Ph.D." }
 ]
-keywords = ["genai", "ollama", "streamlit", "chatbot", "local-ai", "llm"]
+keywords = ["genai", "ollama", "fastapi", "chatbot", "local-ai", "llm"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Education",
@@ -27,9 +27,10 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence"
 ]
 dependencies = [
+  "fastapi>=0.115,<1",
   "httpx>=0.28,<1",
   "ollama>=0.6.1,<0.7",
-  "streamlit>=1.55,<2"
+  "uvicorn>=0.34,<1"
 ]
 
 [project.urls]
@@ -51,4 +52,4 @@ addopts = "-ra"
 testpaths = ["tests"]
 
 [tool.setuptools]
-py-modules = ["app_runner", "kllama", "kllama_core"]
+py-modules = ["app_runner", "kllama_core", "server"]
