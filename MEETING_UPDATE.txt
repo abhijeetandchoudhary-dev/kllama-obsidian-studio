@@ -1,0 +1,50 @@
+================================================================================
+MEETING UPDATE — PROJECT 1: KLLAMA (OBSIDIAN GLASS LOCAL AI STUDIO)
+Folder: A:\tech fortune internship\kllama
+================================================================================
+
+1. WHAT THIS PROJECT DOES
+-----------------------
+Kllama is a privacy-first local LLM chat and translation studio powered by
+Ollama and LM Studio. Everything runs locally with zero paid API keys.
+
+2. HOW EVERYTHING WORKS (CURRENT ARCHITECTURE)
+----------------------------------------------
+- Backend (server.py + kllama_core.py):
+  * Built on FastAPI + Uvicorn serving real-time Server-Sent Events (SSE).
+  * Connects to local Ollama (localhost:11434) and LM Studio (localhost:1234),
+    using trust_env=False so Windows proxy settings do not block localhost.
+  * Reuses kllama_core.py for prompt payload construction, context trimming,
+    JSON chat-history persistence (chat-history/), translation prompts, and
+    Markdown transcript export.
+- Frontend (static/index.html, styles.css, app.js, effects.js):
+  * Custom 3-pane collapsible "Obsidian Glass" SPA (zero Streamlit dependency):
+    - Left Rail: Saved chat sessions (load/delete) + New Chat button.
+    - Center Stage: Welcome screen with 3D prompt carousel, streaming chat view,
+      multi-language Translator tab (5 languages, 3 tones), and bottom prompt dock.
+    - Right Drawer: Provider toggles, model selector (auto-prefers chat models
+      like llama3.2:1b over embedding models), Temperature/Top-p/Max Tokens
+      sliders, System Prompt editor, and 3D Flip Card for quick presets.
+- Motion & Visual UX (static/effects.js):
+  * Liquid Cursor Reveal on welcome canvas, Click Path Reveal on theme/mode
+    switches, Particle Disintegration on chat delete/clear, 3D Cylinder Carousel
+    with scroll-to-cycle interaction, Object Click Momentum, 3D Scroll Depth
+    on chat history, and Hyperspace Tunnel on launch/refresh.
+- Launcher (app_runner.py):
+  * Starts Uvicorn on http://127.0.0.1:8000 and auto-opens Brave Browser.
+
+3. KEY CHANGES MADE FROM THE ORIGINAL VERSION
+---------------------------------------------
+- Replaced default Streamlit UI (kllama.py) with a full custom FastAPI + SPA
+  frontend from scratch while preserving all original features.
+- Added SSE token streaming endpoints (/api/chat/stream, /api/translate/stream)
+  and REST endpoints for health, config, saved chats, and transcript export.
+- Added trust_env=False to fix Windows proxy 403 errors against Ollama, unlocked
+  the chat input box when offline, and added 5s auto-reconnect polling.
+- Upgraded tests: 30/30 pytest tests passing (core, history, runner, server).
+
+4. CURRENT STATUS (FOR MEETING)
+-------------------------------
+- Status: Complete, tested (30/30 tests pass), verified live with llama3.2:1b.
+- Git: Committed locally (0ca7f0b), ready to push to GitHub.
+================================================================================

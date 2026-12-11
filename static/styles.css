@@ -747,3 +747,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .studio-shell { grid-template-columns: 0px 1fr 0px; }
   .translator-grid { grid-template-columns: 1fr; }
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 999; }
