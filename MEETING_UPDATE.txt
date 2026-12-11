@@ -1,6 +1,6 @@
 ================================================================================
 MEETING UPDATE — PROJECT 1: KLLAMA (OBSIDIAN GLASS LOCAL AI STUDIO)
-Folder: A:\tech fortune internship\kllama
+Folder: A:\tech fortune internship\projects\kllama
 ================================================================================
 
 1. WHAT THIS PROJECT DOES
