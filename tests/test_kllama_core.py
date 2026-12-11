@@ -146,4 +146,4 @@ def test_build_translation_payload_casual_tone() -> None:
 def test_build_translation_payload_formal_tone() -> None:
     payload = build_translation_payload("Please sit down", "English", "French", "Formal")
     assert "Adopt a formal, polite, and professional tone." in payload[1]["content"]
-    assert "formal/polite pronouns" in payload[1]["content"]
+    assert "formal/polite pronouns" in payload[1]["content"]
