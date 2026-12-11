@@ -109,15 +109,15 @@ def test_transcript_as_markdown_includes_metadata_and_messages() -> None:
             {"role": "assistant", "content": "How may I assist you?"},
             {"role": "user", "content": "Explain local LLMs"},
         ],
-        username="Kunal",
+        username="Abhijeet",
         model_name="gemma3",
     )
 
     assert "# Kllama Transcript" in transcript
-    assert "- User: Kunal" in transcript
+    assert "- User: Abhijeet" in transcript
     assert "- Model: gemma3" in transcript
     assert "## Kllama" in transcript
-    assert "## Kunal" in transcript
+    assert "## Abhijeet" in transcript
 
 
 def test_build_translation_payload_detect_language() -> None:

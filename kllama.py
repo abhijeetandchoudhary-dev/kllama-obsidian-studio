@@ -605,7 +605,7 @@ def main() -> None:
                     st.markdown("<hr style='margin: 0.3rem 0; opacity: 0.3;' />", unsafe_allow_html=True)
 
         st.markdown("---")
-        st.caption("Source: https://github.com/kunalsuri/kllama")
+        st.caption("Source: https://github.com/abhijeetandchoudhary-dev/kllama-obsidian-studio")
 
     selected_model = st.session_state.get("selected_model", "")
     generation_options = model_options(temperature, top_p, max_tokens)

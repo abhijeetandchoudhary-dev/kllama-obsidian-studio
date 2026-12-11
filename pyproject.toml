@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [
-  { name = "Kunal Suri, Ph.D." }
+  { name = "Abhijeet (abhijeetandchoudhary-dev)" }
 ]
 keywords = ["genai", "ollama", "fastapi", "chatbot", "local-ai", "llm"]
 classifiers = [
@@ -34,8 +34,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/kunalsuri/kllama"
-Repository = "https://github.com/kunalsuri/kllama"
+Homepage = "https://github.com/abhijeetandchoudhary-dev/kllama-obsidian-studio"
+Repository = "https://github.com/abhijeetandchoudhary-dev/kllama-obsidian-studio"
 
 [project.scripts]
 kllama = "app_runner:main"
