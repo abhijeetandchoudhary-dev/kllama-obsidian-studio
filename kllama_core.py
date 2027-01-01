@@ -49,10 +49,16 @@ def trim_history(
 
 
 def list_model_names(response: Any) -> list[str]:
-    models = getattr(response, "models", response)
+    if isinstance(response, Mapping):
+        models = response.get("models", response)
+    else:
+        models = getattr(response, "models", response)
     names: list[str] = []
     for model in models:
-        name = getattr(model, "model", None) or getattr(model, "name", None)
+        if isinstance(model, Mapping):
+            name = model.get("model") or model.get("name")
+        else:
+            name = getattr(model, "model", None) or getattr(model, "name", None)
         if name:
             names.append(str(name))
     return sorted(dict.fromkeys(names))

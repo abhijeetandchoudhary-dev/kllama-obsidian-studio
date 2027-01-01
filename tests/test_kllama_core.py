@@ -35,6 +35,18 @@ def test_list_model_names_normalizes_and_deduplicates() -> None:
     assert list_model_names(response) == ["gemma3", "mistral"]
 
 
+def test_list_model_names_accepts_mapping_responses() -> None:
+    response = {
+        "models": [
+            {"name": "mistral"},
+            {"model": "gemma3"},
+            {"name": "mistral"},
+        ]
+    }
+
+    assert list_model_names(response) == ["gemma3", "mistral"]
+
+
 def test_build_chat_payload_prepends_system_prompt() -> None:
     messages = [{"role": "user", "content": "Hello"}]
 
