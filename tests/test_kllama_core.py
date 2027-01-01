@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from kllama_core import (
     DEFAULT_MAX_HISTORY_MESSAGES,
     build_chat_payload,
@@ -56,6 +58,14 @@ def test_trim_history_keeps_everything_when_under_cap() -> None:
 
     assert trim_history(messages, max_messages=10) == messages
     assert trim_history(messages, max_messages=None) == messages
+
+
+def test_trim_history_handles_zero_and_rejects_negative_caps() -> None:
+    messages = [{"role": "user", "content": "only"}]
+
+    assert trim_history(messages, max_messages=0) == []
+    with pytest.raises(ValueError, match="max_messages must be non-negative or None"):
+        trim_history(messages, max_messages=-1)
 
 
 def test_build_chat_payload_caps_history_but_keeps_system_prompt() -> None:

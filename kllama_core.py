@@ -39,6 +39,10 @@ def trim_history(
         {"role": message["role"], "content": message["content"]}
         for message in messages
     ]
+    if max_messages is not None and max_messages < 0:
+        raise ValueError("max_messages must be non-negative or None")
+    if max_messages == 0:
+        return []
     if max_messages is None or len(history) <= max_messages:
         return history
     return history[-max_messages:]
