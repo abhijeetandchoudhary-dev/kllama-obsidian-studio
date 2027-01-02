@@ -10,27 +10,6 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <!-- SVG Filters for Liquid Cursor Reveal -->
-  <svg class="svg-filters" aria-hidden="true">
-    <defs>
-      <filter id="liquid-turbulence">
-        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="3" seed="2" result="noise">
-          <animate attributeName="baseFrequency" dur="14s" values="0.015 0.02;0.022 0.028;0.015 0.02" repeatCount="indefinite" />
-        </feTurbulence>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
-
-  <!-- Hyperspace Tunnel Canvas (subtle launch / refresh warp) -->
-  <canvas id="hyperspace-canvas" aria-hidden="true"></canvas>
-
-  <!-- Particle Disintegration Canvas (global overlay for chat/card dissolve) -->
-  <canvas id="particle-canvas" aria-hidden="true"></canvas>
-
-  <!-- Click Path Reveal Transition Overlay -->
-  <div id="click-reveal-overlay" aria-hidden="true"></div>
-
   <div class="studio-shell" id="studio-shell">
     <!-- ═══════════════ LEFT RAIL: SAVED CHATS ═══════════════ -->
     <aside class="rail-left glass-panel" id="rail-left">
@@ -79,21 +58,13 @@
         </div>
 
         <div class="topbar-right">
-          <button class="pill-btn momentum-btn active" id="toggle-fx" title="Toggle Experimental Motion FX" aria-label="Toggle experimental motion effects">✨ FX On</button>
-          <button class="icon-btn momentum-btn" id="toggle-theme" title="Toggle Dark / Light Theme" aria-label="Toggle dark or light theme">☀️</button>
           <button class="icon-btn momentum-btn" id="toggle-right-drawer" title="Toggle Studio Controls" aria-label="Toggle studio controls">⚙️</button>
         </div>
       </header>
 
       <!-- ─── CHAT VIEW ─── -->
       <section class="view-pane active" id="view-chat">
-        <!-- Liquid Cursor Reveal Hero / Empty State -->
         <div class="welcome-stage" id="welcome-stage">
-          <div class="liquid-reveal-bg" id="liquid-reveal-bg">
-            <div class="liquid-grid"></div>
-            <div class="liquid-spotlight" id="liquid-spotlight"></div>
-          </div>
-
           <div class="welcome-content">
             <span class="hero-badge">Local-First Private AI</span>
             <h1 class="hero-title">Think locally. Stream privately.</h1>

@@ -428,34 +428,15 @@
       studioShell.classList.toggle("right-collapsed");
     });
 
-    $("toggle-fx").addEventListener("click", (e) => {
-      const next = !window.KllamaFX.isEnabled();
-      window.KllamaFX.setEnabled(next);
-      e.currentTarget.classList.toggle("active", next);
-      e.currentTarget.textContent = next ? "✨ FX On" : "✨ FX Off";
-    });
-
-    $("toggle-theme").addEventListener("click", (e) => {
-      const nextTheme = state.theme === "dark" ? "light" : "dark";
-      const overlayColor = nextTheme === "light" ? "rgba(241, 245, 249, 0.9)" : "rgba(7, 9, 15, 0.9)";
-      window.KllamaFX.triggerClickReveal(e, overlayColor, () => {
-        state.theme = nextTheme;
-        document.documentElement.setAttribute("data-theme", nextTheme);
-        e.currentTarget.textContent = nextTheme === "dark" ? "☀️" : "🌙";
-      });
-    });
-
-    // Mode switcher with Click Path Reveal
+    // Mode switcher
     document.querySelectorAll(".mode-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
+      btn.addEventListener("click", () => {
         const mode = btn.dataset.mode;
         if (mode === state.mode) return;
-        window.KllamaFX.triggerClickReveal(e, "rgba(99, 102, 241, 0.25)", () => {
-          state.mode = mode;
-          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
-          $("view-chat").classList.toggle("active", mode === "chat");
-          $("view-translator").classList.toggle("active", mode === "translator");
-        });
+        state.mode = mode;
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+        $("view-chat").classList.toggle("active", mode === "chat");
+        $("view-translator").classList.toggle("active", mode === "translator");
       });
     });
 
@@ -500,7 +481,6 @@
       if (state.connected) statusText.textContent = `Connected • ${state.selectedModel}`;
     });
     $("btn-refresh-models").addEventListener("click", () => {
-      window.KllamaFX.triggerHyperspace(750);
       refreshHealth();
     });
 
@@ -571,10 +551,7 @@
   /* ── Init ───────────────────────────────────────────────────────────── */
   async function init() {
     bindEvents();
-    window.KllamaFX.initLiquidCursor();
-    window.KllamaFX.initClickMomentum();
     window.KllamaFX.initFlipCards();
-    window.KllamaFX.initScrollDepth(messagesContainer);
     window.KllamaFX.initCylinderCarousel(QUICK_PROMPTS, (prompt) => {
       if (state.connected) {
         sendPrompt(prompt);
@@ -583,7 +560,6 @@
         autoResizeChatInput();
       }
     });
-    window.KllamaFX.triggerHyperspace(950);
 
     await loadConfig();
     await refreshHealth();
